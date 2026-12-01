@@ -110,7 +110,7 @@ function OfferStack({ v }: { v: View }) {
 function SingleOffer({ v, g }: { v: View; g: FormatGeo }) {
   const sg = g.single;
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 80, maxHeight: sg.maxH }}>
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: v.singleTop, maxHeight: sg.maxH }}>
       <div data-hl="1" style={{
         fontFamily: v.site.displayFont, fontWeight: 700, fontSize: sg.font, lineHeight: v.hlLH, textTransform: v.hlTT, color: v.text, marginTop: 0,
         letterSpacing: sg.letterSpacing, width: sg.width, textAlign: 'center', boxSizing: 'border-box', overflowWrap: 'normal', wordBreak: 'normal',

@@ -73,12 +73,14 @@ export function SharedControls({ site, s, v, a, books, balls, showZones, fitWarn
             </div>
           ) : site.decor === 'sport' ? (
             <>
-              <div>
-                <label className="lbl" htmlFor="sport">Background</label>
-                <select id="sport" className="field" value={s.sport} onChange={text('sport')}>
-                  {balls.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
-                </select>
-              </div>
+              {!v.single && (
+                <div>
+                  <label className="lbl" htmlFor="sport">Background</label>
+                  <select id="sport" className="field" value={s.sport} onChange={text('sport')}>
+                    {balls.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                  </select>
+                </div>
+              )}
               <label className="check">
                 <input type="checkbox" checked={s.textLogo} onChange={a.toggleTextLogo} style={{ width: 18, height: 18, margin: '3px 3px 3px 4px' }} />
                 <span>No Logo (use brand name as text)</span>

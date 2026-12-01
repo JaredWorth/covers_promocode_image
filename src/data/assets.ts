@@ -21,6 +21,9 @@ const toBase64Svg = (url: string) => {
 const byPath: Record<string, string> = {};
 for (const [k, url] of Object.entries(files)) byPath[k.replace(/^\.\.\//, '')] = toBase64Svg(url);
 
+/** Whether an `assets/...` file is bundled. */
+export const hasAsset = (path: string) => !!byPath[path];
+
 /** Resolve an `assets/...` path; blob/data URLs (uploads) pass through. */
 export function asset(path: string | null | undefined): string {
   if (!path) return '';

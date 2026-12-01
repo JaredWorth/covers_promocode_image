@@ -121,6 +121,7 @@ export class LayoutEngine {
       if (el.scrollWidth <= textMax) { best = mid; lo = mid; } else hi = mid;
     }
     el.style.fontSize = Math.floor(best) + 'px';
+    if (this.site.pill === 'plain') this.centerCode(el);
   }
 
   /** Largest offer font that keeps within the box width, max height and line count. */
@@ -150,7 +151,7 @@ export class LayoutEngine {
     });
   }
 
-  private runSingle(roots: Record<TemplateKey, HTMLElement | null>) {
+  private runSingle(roots: Record<TemplateKey, HTMLElement | null>, states: Record<TemplateKey, TemplateState>) {
     this.resetSingle(roots);
     const q = (k: TemplateKey, sel: string) => roots[k]?.querySelector<HTMLElement>(sel) ?? null;
     // textMax = pill max-width minus its horizontal padding.
@@ -159,7 +160,9 @@ export class LayoutEngine {
     this.fitCode(q('t2', '[data-code]'), 556, 102 * sc);
     this.fitCode(q('t3', '[data-code]'), 396, 102 * sc);
     this.fitSingle(q('t1', '[data-hl]'), 200, 330, 3);
-    this.fitSingle(q('t2', '[data-hl]'), 140, 220, 2);
+    const h2 = q('t2', '[data-hl]'), one = this.site.layout.single.wideOneLine && states.t2.showPromo;
+    if (h2) h2.style.whiteSpace = one ? 'nowrap' : '';
+    this.fitSingle(h2, one ? 120 : 140, 220, one ? 1 : 2);
     this.fitSingle(q('t3', '[data-hl]'), 120, 190, 2);
   }
 
@@ -423,7 +426,7 @@ export class LayoutEngine {
 
   /** Lay out all three canvases. Returns the fit warning for the shared panel ('' when all fit). */
   run(cat: CategoryId, showZones: boolean, states: Record<TemplateKey, TemplateState>, roots: Record<TemplateKey, HTMLElement | null>): string {
-    if (cat === 'casino' || cat === 'sweepstakes') { this.runSingle(roots); return ''; }
+    if (cat === 'casino' || cat === 'sweepstakes') { this.runSingle(roots, states); return ''; }
     return this.site.templates
       .map(k => {
         let r = '';

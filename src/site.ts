@@ -60,9 +60,31 @@ export interface Site {
     tcsFull: boolean;
     /** SI: gap from the pill's visible bottom to the fine print ink, in export px (null: base gap). */
     tcsGap: number | null;
+    /** Casino / Sweepstakes offer layout. */
+    single: SingleLayout;
   };
   theme: Record<string, string>;
 }
+
+export interface SingleLayout {
+  /** Gap above the offer text, per graphic. */
+  top: Record<TemplateKey, number>;
+  colPad: Record<TemplateKey, string>;
+  colTop: Record<TemplateKey, string>;
+  lineHeight: string;
+  /** SI: with the promo code shown, the Wide Banner offer stays on one line. */
+  wideOneLine: boolean;
+  /** SI: background photo used instead of the sport picker (toned dark, no accent). */
+  bg?: string;
+}
+
+const COVERS_SINGLE: SingleLayout = {
+  top: { t1: 80, t2: 80, t3: 80 },
+  colPad: { t1: '0 80px', t2: '0 60px', t3: '0 44px' },
+  colTop: { t1: '-49px', t2: '3px', t3: '0px' },
+  lineHeight: '1',
+  wideOneLine: false,
+};
 
 const COVERS_THEME = {
   '--accent': '#FD5000', '--page': '#080b0e', '--page-hi': '#11161c', '--panel': '#0e1318', '--border': '#1b2530',
@@ -101,14 +123,14 @@ export const COVERS: Site = {
   textLogo: false,
   footer: { light: 'assets/covers-logo.svg', dark: 'assets/covers-logo-dark.svg', h: { t1: 54, t2: 34, t3: 0 } },
   footerName: 'Covers',
-  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: null, wideNoCodeFill: false, logoGap: 1, appHeroScale: 1, tcsFull: false, tcsGap: null },
+  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: null, wideNoCodeFill: false, logoGap: 1, appHeroScale: 1, tcsFull: false, tcsGap: null, single: COVERS_SINGLE },
   theme: COVERS_THEME,
 };
 
 export const SI: Site = {
   id: 'si',
   label: 'SI',
-  categories: ['sportsbooks', 'predictions'],
+  categories: ['sportsbooks', 'predictions', 'casino', 'sweepstakes'],
   templates: ['t1', 't2'],
   intro: "Two independent ad templates. Pick a sportsbook, pick a sport background, edit the copy and override any colour — every change updates live. Export full-resolution WebP when you're done.",
   header: { icon: 'assets/si-logo.svg', iconStyle: { width: 30, height: 30 }, titleFont: "'Industry', sans-serif", titleSpacing: '.4px' },
@@ -126,7 +148,16 @@ export const SI: Site = {
   textLogo: true,
   footer: { light: 'assets/si-logo.svg', dark: 'assets/si-logo-dark.svg', h: { t1: 106, t2: 67, t3: 0 } },
   footerName: 'SI',
-  layout: { wideX: [170, 1124], heroMaxWide: 290, subGapRatio: 0.95, subMarginRatio: null, wideNoCodeFill: true, logoGap: 1.5, appHeroScale: 1, tcsFull: true, tcsGap: 16 },
+  layout: { wideX: [170, 1124], heroMaxWide: 290, subGapRatio: 0.95, subMarginRatio: null, wideNoCodeFill: true, logoGap: 1.5, appHeroScale: 1, tcsFull: true, tcsGap: 16,
+    single: {
+      top: { t1: 28, t2: 48, t3: 24 },
+      colPad: { t1: '0 80px 120px', t2: '0 60px 87px', t3: '0 44px' },
+      colTop: { t1: '0px', t2: '0px', t3: '0px' },
+      lineHeight: '1.1',
+      wideOneLine: true,
+      bg: 'assets/si-bg-casino.jpg',
+    },
+  },
   theme: SI_THEME,
 };
 
@@ -177,7 +208,7 @@ export const SBR: Site = {
   textLogo: false,
   footer: { light: 'assets/sbr-logo.svg', dark: 'assets/sbr-logo-dark.svg', h: { t1: 54, t2: 34, t3: 0 } },
   footerName: 'SBR',
-  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: 0.08, wideNoCodeFill: false, logoGap: 1, appHeroScale: 0.8, tcsFull: false, tcsGap: null },
+  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: 0.08, wideNoCodeFill: false, logoGap: 1, appHeroScale: 0.8, tcsFull: false, tcsGap: null, single: COVERS_SINGLE },
   theme: SBR_THEME,
 };
 

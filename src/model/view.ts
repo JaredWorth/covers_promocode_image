@@ -1,4 +1,4 @@
-import { asset } from '../data/assets';
+import { asset, hasAsset } from '../data/assets';
 import { ballsFor, booksFor, DEFAULT_TCS, isSingleCat } from '../data/catalog';
 import type { Brand, CategoryId, TemplateKey, TemplateState } from '../data/types';
 import { SBR_BACKGROUNDS, SPORTS, type Site } from '../site';
@@ -26,7 +26,7 @@ export interface ViewCtx {
   /** Tinted ball URL, or the source until the tint is ready. */
   recolor: (src: string, color: string | null) => string;
   /** SI: brand-recoloured sport background URL. */
-  sportBg: (src: string, bg: string, accent: string, light: boolean) => string;
+  sportBg: (src: string, bg: string, accent: string, light: boolean, casino?: boolean) => string;
   /** SBR: tinted background photo URL. */
   tintPhoto: (src: string, color: string, dark: number) => string;
 }
@@ -108,6 +108,9 @@ export function computeView(key: TemplateKey, s: TemplateState, ctx: ViewCtx) {
   const fullTcs = brandTcs + (nz(s.stateNote) ? ' ' + nz(s.stateNote) : '');
   const tcsMTSingle = { t1: '22px', t2: '14px', t3: '20px' }[key];
   const textLogoW = { t1: 640, t2: 600, t3: 520 }[key];
+  const sl = ctx.site.layout.single;
+  // SI Casino / Sweepstakes: one dark casino photo replaces the sport picker (generic photo until it's added).
+  const csBg = single && sl.bg ? (hasAsset(sl.bg) ? sl.bg : SPORTS[0].src) : null;
   const sport = SPORTS.find(x => x.id === s.sport) || SPORTS[0];
   const screen = s.screenByBrand[s.book] || (b0.screen ? asset(b0.screen) : '');
 
@@ -135,17 +138,18 @@ export function computeView(key: TemplateKey, s: TemplateState, ctx: ViewCtx) {
     tcsMT: single ? tcsMTSingle : '0px',
 
     // Column / zones
-    colPad: single ? { t1: '0 80px', t2: '0 60px', t3: '0 44px' }[key] : '0px',
+    colPad: single ? sl.colPad[key] : '0px',
     colJustify: single ? 'center' : 'flex-start',
     colLeft: single ? { t1: '6px', t2: '14px', t3: '0px' }[key] : '0px',
-    colTop: single ? { t1: '-49px', t2: '3px', t3: '0px' }[key] : '0px',
+    colTop: single ? sl.colTop[key] : '0px',
     colBox: single ? { l: '24px', t: '15px', w: '697px', h: '709px' } : { l: '0px', t: '0px', w: '1294px', h: '728px' },
     zPos: (single ? 'static' : 'absolute') as 'static' | 'absolute',
     zDisp: single ? 'contents' : 'flex',
     lblMT: single ? { t1: '32px', t2: '14px', t3: '18px' }[key] : '0px',
     pillMT: single ? { t1: '14px', t2: '20px', t3: '22px' }[key] : '12px',
     pillMaxW: single ? { t1: '850px', t2: '700px', t3: '540px' }[key] : 'none',
-    hlLH: single ? '1' : '.9',
+    hlLH: single ? sl.lineHeight : '.9',
+    singleTop: sl.top[key],
     hlTT: (single ? 'uppercase' : 'none') as 'uppercase' | 'none',
     showDebug: !single && ctx.showZones,
 
@@ -174,7 +178,7 @@ export function computeView(key: TemplateKey, s: TemplateState, ctx: ViewCtx) {
     textLogoFS: Math.round(Math.min(parseFloat(lg.h) * 0.9, textLogoW / (Math.max(4, b0.name.length) * 0.6))) + 'px',
 
     // SI sport background
-    sportBgUrl: ctx.site.decor === 'sport' ? ctx.sportBg(asset(sport.src), s.bgC || b0.bg, s.accentC || b0.ballTint || b0.accent, own) : '',
+    sportBgUrl: ctx.site.decor === 'sport' ? ctx.sportBg(asset(csBg || sport.src), s.bgC || b0.bg, s.accentC || b0.ballTint || b0.accent, own, !!csBg) : '',
 
     // Banner + App Screen
     screen,

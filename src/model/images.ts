@@ -78,15 +78,16 @@ const sportCache: Record<string, string | null> = {};
 /**
  * Recolour an SI sport photo to the brand: neutral tones take the brand's dark
  * base (bright backgrounds are darkened unless the brand is light), green
- * pixels take the accent. Baked on a canvas so exports match the preview.
+ * pixels take the accent. `casino` tones the whole photo dark with no accent.
+ * Baked on a canvas so exports match the preview.
  * Returns the original image until the recoloured one is ready.
  */
-export function sportBackground(src: string, bg: string, accent: string, light: boolean): string {
+export function sportBackground(src: string, bg: string, accent: string, light: boolean, casino = false): string {
   let D = darkOf(bg);
   const A = hex(accent) || [0.4, 0.7, 0.1];
   const lm = 0.3 * D[0] + 0.59 * D[1] + 0.11 * D[2];
   if (!light && lm > 0.2) D = D.map(v => v * (0.2 / lm));
-  const key = src + '|' + D.map(v => v.toFixed(3)) + '|' + A.map(v => v.toFixed(3)) + '|' + light;
+  const key = src + '|' + D.map(v => v.toFixed(3)) + '|' + A.map(v => v.toFixed(3)) + '|' + light + '|' + casino;
   const hit = sportCache[key];
   if (hit) return hit;
   if (hit === undefined) {
@@ -110,8 +111,9 @@ export function sportBackground(src: string, bg: string, accent: string, light: 
           return r;
         };
         for (let i = 0; i < p.length; i += 4) {
-          const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, Ls = 0.3 * r + 0.59 * g + 0.11 * b;
-          const gr = Math.max(0, Math.min(1, (g - (r + b) / 2) / 0.4));
+          const r = p[i] / 255, g = p[i + 1] / 255, b = p[i + 2] / 255, Ls0 = 0.3 * r + 0.59 * g + 0.11 * b;
+          const Ls = casino ? Math.min(Ls0, 1) * 0.3 : Ls0;
+          const gr = casino ? 0 : Math.max(0, Math.min(1, (g - (r + b) / 2) / 0.4));
           const B = setLum(D, Ls), k = Math.max(0.6, Math.min(1.1, 0.55 + Ls * 1.1));
           let o = [0, 1, 2].map(j => B[j] * (1 - gr) + Math.min(1, A[j] * k) * gr);
           if (light) o = o.map((v, j) => D[j] * 0.85 + v * 0.15);
