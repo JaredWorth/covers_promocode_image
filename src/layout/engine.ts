@@ -29,7 +29,7 @@ const CFG: Record<TemplateKey, FormatCfg> = {
 /** Max hero font size per format (canvas px); Wide comes from the site profile. */
 const HERO_MAX: Record<TemplateKey, number> = { t1: 220, t2: 240, t3: 220 };
 
-/** Promo pill spec in export px (Wide / Banner + App are 976 wide, canvas is 1294). */
+/** Promo pill spec in design px (Wide / Banner + App were designed 976 wide and export at 1200; canvas is 1294). */
 const PILL: Record<TemplateKey, { h: number; min: number; max: number; fs: number; pad: number; lab: number; gap: number; s: number }> = {
   t1: { h: 168, min: 700, max: 900, fs: 122, pad: 52, lab: 30, gap: 16, s: 1 },
   t2: { h: 112, min: 500, max: 650, fs: 80, pad: 38, lab: 21, gap: 10, s: 1294 / 976 },
@@ -419,7 +419,7 @@ export class LayoutEngine {
       html += ln('PILL ' + pw + ' × ' + ph + 'px (min ' + T.min + ' × ' + T.h + ')', ph < T.h - 0.5 || pw < Math.min(T.min, z.pv.maxU) - 0.5)
         + ln('CODE ' + cf + 'px (target ' + T.fs + ') · label ' + T.lab + 'px', cf < T.fs - 0.5);
     }
-    html += '<div style="color:#8a93a0;font-size:.75em">px at export size' + (S === 1 ? '' : ' (976 × 549)') + '</div>';
+    html += '<div style="color:#8a93a0;font-size:.75em">' + (S === 1 ? 'px at export size' : 'px at 976 × 549 design size (exports at 1200 × 675)') + '</div>';
     rd.innerHTML = html; rd.style.whiteSpace = 'pre'; rd.style.borderColor = /✕/.test(html) ? '#ff4d4d' : '#ffffff';
     rd.style.left = base[0] + 10 + 'px'; rd.style.top = z.ob1 - rd.offsetHeight - 8 + 'px';
   }

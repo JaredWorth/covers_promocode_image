@@ -14,8 +14,8 @@ import { SBR_BACKGROUNDS, SPORTS, type Site } from './site';
 
 const CARDS: { key: TemplateKey; title: string; chip: string; size: string; preview: { w: number; h: number; scale: number } }[] = [
   { key: 't1', title: 'Square Post', chip: 'Square', size: '1080 × 1080', preview: { w: 420, h: 420, scale: 420 / 1080 } },
-  { key: 't2', title: 'Wide Banner', chip: 'Wide Banner', size: '976 × 549', preview: { w: 420, h: 237, scale: 420 / 1294 } },
-  { key: 't3', title: 'Banner + App Screen', chip: 'Banner + App Screen', size: '976 × 549', preview: { w: 420, h: 237, scale: 420 / 1294 } },
+  { key: 't2', title: 'Wide Banner', chip: 'Wide Banner', size: '1200 × 675', preview: { w: 420, h: 237, scale: 420 / 1294 } },
+  { key: 't3', title: 'Banner + App Screen', chip: 'Banner + App Screen', size: '1200 × 675', preview: { w: 420, h: 237, scale: 420 / 1294 } },
 ];
 
 export default function App({ site }: { site: Site }) {

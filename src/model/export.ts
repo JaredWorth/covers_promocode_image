@@ -2,11 +2,11 @@ import { toCanvas } from 'html-to-image';
 import JSZip from 'jszip';
 import type { TemplateKey } from '../data/types';
 
-/** Export size per format. Wide formats are laid out at 1294×728 and scaled to 976×549. */
+/** Export size per format. Wide formats are laid out at 1294×728 and scaled to 1200×675. */
 const OUT: Record<TemplateKey, { w: number; h: number } | null> = {
   t1: null,
-  t2: { w: 976, h: 549 },
-  t3: { w: 976, h: 549 },
+  t2: { w: 1200, h: 675 },
+  t3: { w: 1200, h: 675 },
 };
 /** Wide Banner and Banner + App share a size, so the App file is tagged to keep both in the zip. */
 const SIZE_TAG: Record<TemplateKey, string> = { t1: '', t2: '', t3: '-App' };

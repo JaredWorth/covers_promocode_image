@@ -5,8 +5,8 @@ An internal tool for building promo graphics. An editor picks a category and a b
 | Graphic | Export size |
 |---|---|
 | Square Post | 1080 × 1080 |
-| Wide Banner | 976 × 549 |
-| Banner + App Screen | 976 × 549 |
+| Wide Banner | 1200 × 675 |
+| Banner + App Screen | 1200 × 675 |
 
 Built with Vite, React and TypeScript. It implements the Claude Design prototype in `project/Promo Builder.dc.html`.
 
