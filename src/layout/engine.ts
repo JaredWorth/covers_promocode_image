@@ -419,7 +419,7 @@ export class LayoutEngine {
       html += ln('PILL ' + pw + ' × ' + ph + 'px (min ' + T.min + ' × ' + T.h + ')', ph < T.h - 0.5 || pw < Math.min(T.min, z.pv.maxU) - 0.5)
         + ln('CODE ' + cf + 'px (target ' + T.fs + ') · label ' + T.lab + 'px', cf < T.fs - 0.5);
     }
-    html += '<div style="color:#8a93a0;font-size:.75em">' + (S === 1 ? 'px at export size' : 'px at 976 × 549 design size (exports at 1200 × 675)') + '</div>';
+    html += '<div style="color:#8a93a0;font-size:.75em">' + (S === 1 ? 'px at 1080 × 1080 design size (exports at 1200 × 1200)' : 'px at 976 × 549 design size (exports at 1200 × 675)') + '</div>';
     rd.innerHTML = html; rd.style.whiteSpace = 'pre'; rd.style.borderColor = /✕/.test(html) ? '#ff4d4d' : '#ffffff';
     rd.style.left = base[0] + 10 + 'px'; rd.style.top = z.ob1 - rd.offsetHeight - 8 + 'px';
   }

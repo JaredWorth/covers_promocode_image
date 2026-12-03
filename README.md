@@ -4,7 +4,7 @@ An internal tool for building promo graphics. An editor picks a category and a b
 
 | Graphic | Export size |
 |---|---|
-| Square Post | 1080 × 1080 |
+| Square Post | 1200 × 1200 |
 | Wide Banner | 1200 × 675 |
 | Banner + App Screen | 1200 × 675 |
 

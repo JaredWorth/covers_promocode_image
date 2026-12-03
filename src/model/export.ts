@@ -2,9 +2,9 @@ import { toCanvas } from 'html-to-image';
 import JSZip from 'jszip';
 import type { TemplateKey } from '../data/types';
 
-/** Export size per format. Wide formats are laid out at 1294×728 and scaled to 1200×675. */
-const OUT: Record<TemplateKey, { w: number; h: number } | null> = {
-  t1: null,
+/** Export size per format. Square is laid out at 1080² and scaled to 1200²; wide formats at 1294×728, scaled to 1200×675. */
+const OUT: Record<TemplateKey, { w: number; h: number }> = {
+  t1: { w: 1200, h: 1200 },
   t2: { w: 1200, h: 675 },
   t3: { w: 1200, h: 675 },
 };
@@ -23,7 +23,8 @@ export async function renderWebp(key: TemplateKey, node: HTMLElement, brandName:
     height: node.offsetHeight,
     // The "Show zones" overlay is never exported.
     filter: n => !(n instanceof HTMLElement && n.dataset.debug),
-    ...(out ? { canvasWidth: out.w, canvasHeight: out.h } : {}),
+    canvasWidth: out.w,
+    canvasHeight: out.h,
   });
   const blob = await new Promise<Blob | null>(res => canvas.toBlob(res, 'image/webp', 0.85));
   if (!blob) throw new Error('WebP encoding failed');
