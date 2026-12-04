@@ -24,7 +24,7 @@ interface FormatCfg {
 const CFG: Record<TemplateKey, FormatCfg> = {
   t1: { W: 1080, H: 1080, tm: 18, tp: 22, cov: { o: 18, h: 54 }, xl: 0, xr: 1080, bt: { x: 68, y: 108, s: 372 }, bb: { x: 975.5, y: 991.5, s: 531 } },
   t2: { W: 1294, H: 728, tm: 16, tp: 19, cov: { o: 20, h: 34 }, xl: 210, xr: 1084, bt: { x: 111, y: 127, s: 386 }, bb: { x: 1172, y: 639, s: 482 } },
-  t3: { W: 1294, H: 728, tm: 16, tp: 18, cov: null, xl: 0, xr: 690, bt: { x: 851, y: 80, s: 346 }, bb: { x: 1186, y: 676, s: 476 } },
+  t3: { W: 1294, H: 728, tm: 16, tp: 18, cov: null, xl: 0, xr: 740, bt: { x: 851, y: 80, s: 346 }, bb: { x: 1186, y: 676, s: 476 } },
 };
 
 /** Max hero font size per format (canvas px); Wide comes from the site profile. */
@@ -209,7 +209,7 @@ export class LayoutEngine {
     let lo = 40, hi = fill ? 700 : key === 't2' ? this.site.layout.heroMaxWide : HERO_MAX[key], warn = false;
     apply(lo); if (!ok()) warn = true;
     for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; apply(m); if (ok()) lo = m; else hi = m; }
-    if (!warn && (inp.cat === 'predictions' || (key !== 't1' && !inp.state.showPromo))) lo *= fill ? 0.85 : 0.8;
+    if (!warn && key !== 't1' && !inp.state.showPromo) lo *= fill ? 0.85 : 0.8;
     if (!warn && key === 't3') lo *= this.site.layout.appHeroScale;
     const ref = Math.floor(lo); apply(ref);
     const h = st.offsetHeight, mw = Math.max(0, ...heroes.map(e => e.offsetWidth), ev ? eye!.offsetWidth : 0);
@@ -288,7 +288,9 @@ export class LayoutEngine {
       while (tl.scrollWidth > tl.clientWidth + 1 && f > 10) { f--; tl.style.fontSize = f + 'px'; }
     }
     const C = CFG[key], s = inp.state, W = C.W, H = C.H, L = this.site.layout;
-    const xl = key === 't2' ? L.wideX[0] : C.xl, xr = key === 't2' ? L.wideX[1] : C.xr;
+    // Banner + App: the column runs up to 740, short of the phone; SBR's curved arrow starts lower, at the
+    // column's edge, so its column stops at 650 to keep the fine print clear of it.
+    const xl = key === 't2' ? L.wideX[0] : C.xl, xr = key === 't2' ? L.wideX[1] : key === 't3' && this.site.arrow === 'curved' ? 650 : C.xr;
     const sq = key === 't1' && !cz;
     const mW = (key === 't3' ? 0.06 : sq ? 0.03 : 0.045) * W, mH = (sq ? 0.05 : 0.06) * H;
     const place = (el: HTMLElement, x0: number, x1: number, y0: number, y1: number, noH?: boolean) => {
@@ -325,21 +327,26 @@ export class LayoutEngine {
     const V = { lf: sq ? 0.1 : key === 't1' ? 0.14 : 0.11, gf: 60 / 1080 };
 
     // Pass 1: reserve logo, fine print and code zones; the offer gets the rest.
-    const g = V.gf * H, logoH = V.lf * H;
+    const g0 = V.gf * H, logoH = V.lf * H;
     place(lz, base[0], base[1], top, top + logoH);
     lz.style.transition = 'none';
     const lf = sq ? Math.min(V.lf / 0.1, 0.45 * W / Math.max(1, ...([...lz.children] as HTMLElement[]).map(e => e.offsetWidth))) : 1;
     ([...lz.children] as HTMLElement[]).forEach(e => { e.style.transition = 'transform 260ms ease'; e.style.transform = lf > 1.001 ? 'scale(' + lf + ')' : 'none'; });
-    // SI: fine print runs edge to edge inside the side margins.
-    const tSpan = (y0: number, y1: number): [number, number] => L.tcsFull ? [mW, W - mW] : span(y0, y1);
+    // Fine print runs edge to edge inside the side margins (balls can be moved out of the way);
+    // on Banner + App it uses the whole left column and stops short of the phone.
+    const tSpan = (y0: number, y1: number): [number, number] => !L.tcsFull ? span(y0, y1) : key === 't3' ? [base[0], base[1]] : [mW, W - mW];
     let sp = tSpan(0, 0), h0 = 0, fine = 0.08 * H;
     for (let i = 0; i < 3; i++) { h0 = meas(sp[1] - sp[0]); fine = cl(h0); sp = tSpan(bot - fine, bot); }
     const warnF = h0 > 0.25 * H + 1;
+    // Long fine print (Prediction Markets) tightens the gaps between logo, offer, code and fine print,
+    // down to 60%, so the offer keeps its size: full gaps up to 8% of the height, 60% from 18%.
+    const gk = 1 - 0.4 * Math.min(1, Math.max(0, (fine / H - 0.08) / 0.1));
+    const g = g0 * gk;
     place(tz, sp[0], sp[1], bot - fine, bot);
     const fy0 = bot - fine;
     let cH = 0, pv: ReturnType<LayoutEngine['stylePill']> | null = null;
     if (cz) { pv = this.stylePill(key, cz, base[1] - base[0]); cH = pv.need; }
-    const gc = 60 / 1080 * H;
+    const gc = 60 / 1080 * H * gk;
     // Pill to fine print: the base gap, or the site's fixed gap (export px) from the pill's visible edge.
     const tG = cz && L.tcsGap != null ? L.tcsGap * PILL[key].s : g;
     const oH = Math.max(60, fy0 - top - logoH - L.logoGap * g - (cz ? gc + tG : g) - cH), oy0p = top + logoH + g, oy1p = oy0p + oH;
@@ -375,7 +382,7 @@ export class LayoutEngine {
       if (pill && el === cz) Ch = uH / 2 - cH / 2 + y;
     }
     const nG = cz ? 2 : 1;
-    const G = 60 / 1080 * H, Lh = lB - lT, Oh = res.h - oi0 - oi1, Th = fine - ti[0] - ti[1];
+    const G = 60 / 1080 * H * gk, Lh = lB - lT, Oh = res.h - oi0 - oi1, Th = fine - ti[0] - ti[1];
     const tot = Lh + Oh + Th + Ch + nG * G + (L.logoGap - 1) * G + tG;
     const y0 = top + (bot - top - tot) / 2;
     const lt = y0 - lT;
