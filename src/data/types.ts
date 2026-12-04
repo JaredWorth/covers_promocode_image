@@ -76,6 +76,8 @@ export interface TemplateState {
   code: string;
   /** Casino / Sweepstakes free-text T&Cs. */
   tcs: string;
+  /** T&Cs size bump in steps of TCS_STEP (0 = design size, up to TCS_MAX_STEP). Shared by every template and brand. */
+  tcsStep: number;
   eyebrow: string;
   line1: string;
   line2: string;

@@ -89,11 +89,15 @@ export const FORMATS = [
   { name: 'Match', f: { eyebrow: '', line1: '100% MATCH', line2: '', sub: 'UP TO $1,000' } },
 ];
 
+/** Editors can enlarge the T&Cs in small steps only: +5% each, up to +25%. */
+export const TCS_STEP = 0.05, TCS_MAX_STEP = 5;
+export const tcsScale = (step: number) => 1 + TCS_STEP * Math.min(TCS_MAX_STEP, Math.max(0, step || 0));
+
 export function baseTemplate(over: Partial<TemplateState> = {}): TemplateState {
   return {
     book: 'betmgm', amount: DEFAULT_AMOUNT, offer: DEFAULT_OFFER,
     brandText: {}, screenByBrand: {}, tcsByBrand: {},
-    promoLabel: 'USE PROMO CODE:', code: 'COVERS', tcs: 'T&Cs apply',
+    promoLabel: 'USE PROMO CODE:', code: 'COVERS', tcs: 'T&Cs apply', tcsStep: 0,
     eyebrow: '', line1: '$1,500', line2: '', sub: 'FIRST BET OFFER', stateNote: '', heroAccentOn: false,
     showPromo: true, showOverlay: true, showArrow: true,
     showCovers: false, ballTop: 'football', ballBottom: 'basketball', sport: 'generic', textLogo: false,

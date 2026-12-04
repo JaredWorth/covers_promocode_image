@@ -54,6 +54,7 @@ The standalone file (about 18 MB) bundles every logo, ball, font and library. Ed
 - **Categories:** Sportsbooks and Prediction Markets use the structured offer layout: eyebrow, up to two headline lines, a sub line, a promo code and T&Cs. The T&Cs start from the brand's default text. Editors can change them, and the edit is kept for that brand only, until the page is reloaded or Reset is pressed. Casino and Sweepstakes use a single offer-text field and free-text T&Cs.
 - **All graphics panel:** brand, logo upload, main colour, balls, offer copy, promo code and T&Cs. These apply to all three graphics.
 - **Per-graphic panels:** ball position, colour overrides, the Covers logo toggle, and on Banner + App Screen only, the phone screenshot plus the arrow and code overlay.
+- **T&Cs size:** a − / + stepper under the T&Cs (all sites, all categories) enlarges the fine print in 5% steps, from 100% to a cap of 125%. It applies to every graphic and brand, and carries over when switching category. On Sportsbooks and Prediction Markets it scales the layout engine's preferred and minimum T&Cs size, so long T&Cs still shrink to fit their zone; on Casino and Sweepstakes it scales the fixed sizes.
 - **Show zones:** draws the zone grid and a size readout on the structured layouts. It is never included in exports.
 
 ## Fonts

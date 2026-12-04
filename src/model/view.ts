@@ -1,5 +1,5 @@
 import { asset, hasAsset } from '../data/assets';
-import { ballsFor, booksFor, DEFAULT_TCS, isSingleCat } from '../data/catalog';
+import { ballsFor, booksFor, DEFAULT_TCS, isSingleCat, tcsScale } from '../data/catalog';
 import type { Brand, CategoryId, TemplateKey, TemplateState } from '../data/types';
 import { SBR_BACKGROUNDS, SPORTS, type Site } from '../site';
 
@@ -133,7 +133,7 @@ export function computeView(key: TemplateKey, s: TemplateState, ctx: ViewCtx) {
 
     // Fine print
     tcs: single ? s.tcs : fullTcs,
-    tcsFS: single ? { t1: '25px', t2: '17px', t3: '21px' }[key] : undefined,
+    tcsFS: single ? Math.round({ t1: 25, t2: 17, t3: 21 }[key] * tcsScale(s.tcsStep) * 10) / 10 + 'px' : undefined,
     tcsW: single ? 'auto' : '100%',
     tcsMT: single ? tcsMTSingle : '0px',
 

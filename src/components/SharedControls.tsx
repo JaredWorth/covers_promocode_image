@@ -1,5 +1,5 @@
 import type { ChangeEvent } from 'react';
-import { FORMATS } from '../data/catalog';
+import { FORMATS, TCS_MAX_STEP, tcsScale } from '../data/catalog';
 import type { TemplateState } from '../data/types';
 import type { Actions } from '../model/store';
 import type { View } from '../model/view';
@@ -186,6 +186,14 @@ export function SharedControls({ site, s, v, a, books, balls, showZones, fitWarn
               <textarea id="tcs" className="field free" value={s.tcs} onChange={text('tcs')} />
             </div>
           )}
+          <div className="tcs-size">
+            <span className="lbl" style={{ margin: 0 }}>T&amp;Cs size</span>
+            <div className="stepper" role="group" aria-label="T&Cs size">
+              <button type="button" className="stepper__btn" aria-label="Smaller T&Cs" disabled={s.tcsStep <= 0} onClick={() => a.stepTcs(-1)}>−</button>
+              <span className="stepper__val">{Math.round(tcsScale(s.tcsStep) * 100)}%</span>
+              <button type="button" className="stepper__btn" aria-label="Larger T&Cs" disabled={s.tcsStep >= TCS_MAX_STEP} onClick={() => a.stepTcs(1)}>+</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

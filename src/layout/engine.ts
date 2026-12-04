@@ -1,3 +1,4 @@
+import { tcsScale } from '../data/catalog';
 import type { CategoryId, TemplateKey, TemplateState } from '../data/types';
 import { TWEAKS } from '../model/view';
 import type { Site } from '../site';
@@ -311,11 +312,13 @@ export class LayoutEngine {
     };
     const bot = H - Math.max(mH, (s.showCovers && C.cov) ? C.cov.o + C.cov.h + 0.02 * H : 0), top = mH;
     const te = tz.firstElementChild as HTMLElement;
+    // The editor's T&Cs size step scales both the preferred and the minimum size; long T&Cs still shrink to fit.
+    const tk = tcsScale(s.tcsStep), tp = C.tp * tk, tm = C.tm * tk;
     const meas = (w: number) => {
       tz.style.width = w + 'px'; tz.style.height = 'auto';
-      let f = C.tp; te.style.fontSize = f + 'px';
+      let f = tp; te.style.fontSize = f + 'px';
       let h = te.offsetHeight;
-      while (h > 0.25 * H && f > C.tm) { f--; te.style.fontSize = f + 'px'; h = te.offsetHeight; }
+      while (h > 0.25 * H && f > tm) { f = Math.max(tm, f - 1); te.style.fontSize = f + 'px'; h = te.offsetHeight; }
       return h;
     };
     const cl = (h: number) => Math.min(Math.max(h, 1), 0.25 * H);

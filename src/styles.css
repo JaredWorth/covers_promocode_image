@@ -51,3 +51,11 @@ input[type=color].field { height: 37px; padding: 3px; cursor: pointer; }
 .chip { border-radius: 999px; font-weight: 700; cursor: pointer; font-family: var(--ui-font); border: 1px solid var(--btn-border); background: var(--btn); color: var(--muted); }
 .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
 .card { flex: 0 0 auto; width: 452px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 50px rgba(0,0,0,.45); }
+
+/* T&Cs size: small, capped steps rather than a free font size. */
+.tcs-size { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.stepper { display: flex; align-items: center; border: 1px solid var(--input-border); border-radius: 8px; background: var(--input); overflow: hidden; }
+.stepper__btn { width: 32px; height: 30px; border: none; background: transparent; color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; font-family: var(--ui-font); }
+.stepper__btn:hover:not(:disabled) { background: var(--btn); color: var(--accent); }
+.stepper__btn:disabled { color: var(--dim); cursor: default; }
+.stepper__val { min-width: 48px; text-align: center; font-size: 12px; font-weight: 600; color: var(--text); border-left: 1px solid var(--input-border); border-right: 1px solid var(--input-border); line-height: 30px; font-variant-numeric: tabular-nums; }

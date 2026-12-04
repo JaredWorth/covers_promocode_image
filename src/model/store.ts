@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { baseTemplate, booksFor, brandCode, brandDefaults, brandFor, DEFAULT_AMOUNT, DEFAULT_OFFER, FORMATS, isSingleCat, SINGLE_DEFAULTS } from '../data/catalog';
+import { baseTemplate, booksFor, TCS_MAX_STEP, brandCode, brandDefaults, brandFor, DEFAULT_AMOUNT, DEFAULT_OFFER, FORMATS, isSingleCat, SINGLE_DEFAULTS } from '../data/catalog';
 import { TEMPLATE_KEYS, type CategoryId, type TemplateKey, type Templates, type TemplateState } from '../data/types';
 import type { Site } from '../site';
 
@@ -45,12 +45,14 @@ export function useBuilder(site: Site) {
         const photo = site.decor === 'photo' ? (brandFor(site, first)?.bgImg || (id === 'predictions' ? 'stars' : undefined)) : undefined;
         const over: Partial<TemplateState> = { ...site.defaults, ...(photo ? { ballTop: photo } : {}), ...(isSingleCat(id) ? SINGLE_DEFAULTS : brandDefaults(site, first)) };
         next = {
+          // The T&Cs size is one editor-wide choice, so new categories start with the current one.
           t1: baseTemplate({ ...over, showCovers: true, book: first }),
           t2: baseTemplate({ ...over, book: first }),
           t3: baseTemplate({ ...over, book: first }),
         };
       }
-      return { ...s, cat: id, saved, ...next };
+      const tcsStep = s.t1.tcsStep;
+      return { ...s, cat: id, saved, ...each({ ...s, ...next }, () => ({ tcsStep })) };
     }),
 
     /** Brand applies to all three; each template remembers its offer text per brand. */
@@ -86,6 +88,12 @@ export function useBuilder(site: Site) {
         return { tcsByBrand: m };
       }),
     })),
+
+    /** Nudge the T&Cs size by ±1 step on every template, within 0..TCS_MAX_STEP. */
+    stepTcs: (d: number) => setSt(s => {
+      const v = Math.min(TCS_MAX_STEP, Math.max(0, s.t1.tcsStep + d));
+      return { ...s, ...each(s, () => ({ tcsStep: v })) };
+    }),
 
     applyFormat: (i: number) => setSt(s => ({ ...s, ...each(s, () => FORMATS[i].f) })),
     toggleHeroAccent: () => setSt(s => { const v = !s.t1.heroAccentOn; return { ...s, ...each(s, () => ({ heroAccentOn: v })) }; }),
