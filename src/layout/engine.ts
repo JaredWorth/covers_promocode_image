@@ -24,7 +24,7 @@ interface FormatCfg {
 const CFG: Record<TemplateKey, FormatCfg> = {
   t1: { W: 1080, H: 1080, tm: 18, tp: 22, cov: { o: 18, h: 54 }, xl: 0, xr: 1080, bt: { x: 68, y: 108, s: 372 }, bb: { x: 975.5, y: 991.5, s: 531 } },
   t2: { W: 1294, H: 728, tm: 16, tp: 19, cov: { o: 20, h: 34 }, xl: 210, xr: 1084, bt: { x: 111, y: 127, s: 386 }, bb: { x: 1172, y: 639, s: 482 } },
-  t3: { W: 1294, H: 728, tm: 16, tp: 18, cov: null, xl: 0, xr: 740, bt: { x: 851, y: 80, s: 346 }, bb: { x: 1186, y: 676, s: 476 } },
+  t3: { W: 1294, H: 728, tm: 16, tp: 18, cov: null, xl: 0, xr: 690, bt: { x: 851, y: 80, s: 346 }, bb: { x: 1186, y: 676, s: 476 } },
 };
 
 /** Max hero font size per format (canvas px); Wide comes from the site profile. */
@@ -288,8 +288,8 @@ export class LayoutEngine {
       while (tl.scrollWidth > tl.clientWidth + 1 && f > 10) { f--; tl.style.fontSize = f + 'px'; }
     }
     const C = CFG[key], s = inp.state, W = C.W, H = C.H, L = this.site.layout;
-    // Banner + App: the column runs up to 740, short of the phone; SBR's curved arrow starts lower, at the
-    // column's edge, so its column stops at 650 to keep the fine print clear of it.
+    // Banner + App: the column stops where the default arrow starts (690); SBR's curved arrow reaches
+    // further left, so its column stops at 650 to keep the fine print clear of it.
     const xl = key === 't2' ? L.wideX[0] : C.xl, xr = key === 't2' ? L.wideX[1] : key === 't3' && this.site.arrow === 'curved' ? 650 : C.xr;
     const sq = key === 't1' && !cz;
     const mW = (key === 't3' ? 0.06 : sq ? 0.03 : 0.045) * W, mH = (sq ? 0.05 : 0.06) * H;
@@ -341,7 +341,8 @@ export class LayoutEngine {
     // Long fine print (Prediction Markets) tightens the gaps between logo, offer, code and fine print,
     // down to 60%, so the offer keeps its size: full gaps up to 8% of the height, 60% from 18%.
     const gk = 1 - 0.4 * Math.min(1, Math.max(0, (fine / H - 0.08) / 0.1));
-    const g = g0 * gk;
+    // The logo → offer gap never tightens: it keeps the site's full logo gap.
+    const g = g0 * gk, gL = g0 * L.logoGap;
     place(tz, sp[0], sp[1], bot - fine, bot);
     const fy0 = bot - fine;
     let cH = 0, pv: ReturnType<LayoutEngine['stylePill']> | null = null;
@@ -349,15 +350,12 @@ export class LayoutEngine {
     const gc = 60 / 1080 * H * gk;
     // Pill to fine print: the base gap, or the site's fixed gap (export px) from the pill's visible edge.
     const tG = cz && L.tcsGap != null ? L.tcsGap * PILL[key].s : g;
-    const oH = Math.max(60, fy0 - top - logoH - L.logoGap * g - (cz ? gc + tG : g) - cH), oy0p = top + logoH + g, oy1p = oy0p + oH;
-    let osp: [number, number] = [base[0], base[1]], res: StackFit = { warn: false, h: 0 };
-    const yc0 = (oy0p + oy1p) / 2, maxI = (base[1] - base[0]) * 0.3;
-    const tryIns = (ins: number) => {
-      osp = [base[0] + ins, base[1] - ins]; place(oz, osp[0], osp[1], oy0p, oy1p);
-      res = this.fitStack(key, inp, osp[1] - osp[0], oH);
-      return span(yc0 - res.h / 2, yc0 + res.h / 2)[0] - base[0];
-    };
-    if (tryIns(0) > 1) { let lo = 0, hi = maxI; for (let i = 0; i < 7; i++) { const m = (lo + hi) / 2; if (tryIns(m) <= m + 1) hi = m; else lo = m; } tryIns(hi); }
+    const oH = Math.max(60, fy0 - top - logoH - gL - (cz ? gc + tG : g) - cH), oy0p = top + logoH + gL, oy1p = oy0p + oH;
+    // The offer uses the same width as the fine print (balls can be moved clear): edge to edge inside
+    // the margins on Square and Wide, the whole left column on Banner + App.
+    const osp: [number, number] = key === 't3' ? [base[0], base[1]] : [mW, W - mW];
+    place(oz, osp[0], osp[1], oy0p, oy1p);
+    const res: StackFit = this.fitStack(key, inp, osp[1] - osp[0], oH);
     // Empty space around the offer when it is centred in its zone (debug readout).
     const sh = Math.max(0, oH - res.h) / 2, pOb1 = oy1p - sh, pCy1 = oy1p + gc - sh + cH;
     const above = pOb1 - res.h - (top + logoH), below = cz ? fy0 - pCy1 : fy0 - pOb1;
@@ -383,10 +381,11 @@ export class LayoutEngine {
     }
     const nG = cz ? 2 : 1;
     const G = 60 / 1080 * H * gk, Lh = lB - lT, Oh = res.h - oi0 - oi1, Th = fine - ti[0] - ti[1];
-    const tot = Lh + Oh + Th + Ch + nG * G + (L.logoGap - 1) * G + tG;
+    const GL = 60 / 1080 * H * L.logoGap;
+    const tot = Lh + Oh + Th + Ch + GL + (nG - 1) * G + tG;
     const y0 = top + (bot - top - tot) / 2;
     const lt = y0 - lT;
-    const ob0 = y0 + Lh + L.logoGap * G - oi0, ob1 = ob0 + res.h;
+    const ob0 = y0 + Lh + GL - oi0, ob1 = ob0 + res.h;
     let nb = ob1 - oi1, cs: [number, number] | null = null, cy0 = 0, cy1 = 0;
     if (cz) {
       const cv0 = nb + G; cy0 = cv0 + uH / 2 - cH / 2; cy1 = cy0 + cH;

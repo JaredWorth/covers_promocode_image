@@ -52,7 +52,7 @@ export interface Site {
     subMarginRatio: number | null;
     /** SI: Wide Banner with no promo code uses the full width at 85% of the largest fit. */
     wideNoCodeFill: boolean;
-    /** Extra gap between logo and offer, as a multiple of the base gap. */
+    /** Gap between logo and offer, as a multiple of the base gap (never tightened for long fine print). */
     logoGap: number;
     /** Extra scale on the fitted offer text on Banner + App Screen (SBR: 0.8). */
     appHeroScale: number;
@@ -123,7 +123,7 @@ export const COVERS: Site = {
   textLogo: false,
   footer: { light: 'assets/covers-logo.svg', dark: 'assets/covers-logo-dark.svg', h: { t1: 54, t2: 34, t3: 0 } },
   footerName: 'Covers',
-  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: null, wideNoCodeFill: false, logoGap: 1, appHeroScale: 1, tcsFull: true, tcsGap: null, single: COVERS_SINGLE },
+  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: null, wideNoCodeFill: false, logoGap: 1.3, appHeroScale: 1, tcsFull: true, tcsGap: null, single: COVERS_SINGLE },
   theme: COVERS_THEME,
 };
 
@@ -208,7 +208,7 @@ export const SBR: Site = {
   textLogo: false,
   footer: { light: 'assets/sbr-logo.svg', dark: 'assets/sbr-logo-dark.svg', h: { t1: 54, t2: 34, t3: 0 } },
   footerName: 'SBR',
-  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: 0.08, wideNoCodeFill: false, logoGap: 1, appHeroScale: 0.8, tcsFull: true, tcsGap: null, single: COVERS_SINGLE },
+  layout: { wideX: [210, 1084], heroMaxWide: 240, subGapRatio: null, subMarginRatio: 0.08, wideNoCodeFill: false, logoGap: 1.3, appHeroScale: 0.8, tcsFull: true, tcsGap: null, single: COVERS_SINGLE },
   theme: SBR_THEME,
 };
 
