@@ -101,13 +101,13 @@ export function CardControls({ site, k, s, v, a }: Props) {
             <label className="btn-upload" style={{ padding: '8px 12px' }}>Upload screen<input type="file" accept="image/*" onChange={e => readImg(e, url => {
               // Screenshots shorter than ~2:1 are assumed to be cropped below the status bar, so the bar is ticked for them.
               const im = new Image();
-              im.onload = () => a.uploadScreen(k, url, { statusBar: im.naturalHeight / im.naturalWidth < 2.0 });
+              im.onload = () => a.uploadScreen(k, url, im.naturalHeight / im.naturalWidth < 2.0 ? { statusBar: true } : {});
               im.onerror = () => a.uploadScreen(k, url);
               im.src = url;
             })} /></label>
             <button className="btn-ghost" style={{ padding: '8px 12px' }} onClick={() => a.clearScreen(k)}>Reset</button>
           </div>
-          {v.screen && <PhoneOptions ph={v.phone} set={patch => a.setPhone(k, patch)} />}
+          <PhoneOptions ph={v.phone} set={patch => a.setPhone(k, patch)} />
           {covers && (
             // Covers: arrow + promo code overlay sits with the other phone editing tools.
             <div className="phone-opts">

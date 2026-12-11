@@ -106,10 +106,14 @@ export function useBuilder(site: Site) {
     resetBallPos: (key: TemplateKey) => setCard(key, { ballTopDX: 0, ballTopDY: 0, ballBottomDX: 0, ballBottomDY: 0 }),
 
     /** Phone screenshot, saved to the current brand. */
-    /** A new screenshot starts from fresh phone options (status bar auto-ticked by the caller). */
+    /**
+     * A new screenshot keeps the options already set for the brand (they can be set before uploading),
+     * resets zoom and Y position, and gets the status bar ticked by the caller when it looks cropped.
+     */
     uploadScreen: (key: TemplateKey, url: string, opts: Partial<PhoneOpts> = {}) => setSt(s => {
       const t = s[key], b = t.book;
-      return { ...s, [key]: { ...t, screenByBrand: { ...t.screenByBrand, [b]: url }, phoneByBrand: { ...t.phoneByBrand, [b]: { ...DEFAULT_PHONE, ...opts } } } };
+      const next = { ...DEFAULT_PHONE, ...t.phoneByBrand[b], zoom: 100, pos: 0, ...opts };
+      return { ...s, [key]: { ...t, screenByBrand: { ...t.screenByBrand, [b]: url }, phoneByBrand: { ...t.phoneByBrand, [b]: next } } };
     }),
     clearScreen: (key: TemplateKey) => setSt(s => {
       const m = { ...s[key].screenByBrand }; delete m[s[key].book];

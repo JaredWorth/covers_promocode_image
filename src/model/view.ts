@@ -46,7 +46,9 @@ const lum = (c: number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 2
 function phoneView(s: TemplateState, src: string, info: ScreenInfo | null) {
   const o = { ...DEFAULT_PHONE, ...s.phoneByBrand[s.book] };
   const S = PHONE_SCREEN, barH = o.statusBar ? PHONE_BAR : 0;
-  const top = info?.top ?? [0, 0, 0], bot = info?.bot ?? [255, 255, 255];
+  // No screenshot yet: the placeholder's light grey stands in for both edges.
+  const empty: number[] = [241, 243, 245];
+  const top = src ? info?.top ?? [0, 0, 0] : empty, bot = src ? info?.bot ?? [255, 255, 255] : empty;
   const bar = o.barMode === 'dark' ? [0, 0, 0] : o.barMode === 'light' ? [255, 255, 255] : top;
   let img: { left: number; top: number; width: number; height: number } | null = null, posMin = -20;
   if (src && info) {

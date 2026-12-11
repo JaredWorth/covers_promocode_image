@@ -204,22 +204,23 @@ function Phone({ v }: { v: View }) {
   const ph = v.phone, o = ph.opts, u = PHONE_PT;
   return (
     <div style={{ position: 'absolute', zIndex: 5, right: 48, top: 11, width: 460, height: 912, filter: 'drop-shadow(0 30px 60px rgba(0,0,0,.55))' }}>
-      {v.screen ? (
-        // As in the Mobile Screenshot tool: screenshot fitted to the screen width (× zoom), top-aligned and
-        // shifted by Y position; the space below it takes the screenshot's bottom colour.
-        <div style={{ ...screenBox, overflow: 'hidden', backgroundColor: ph.fill }}>
-          {ph.img && <img src={v.screen} alt="" style={{ position: 'absolute', left: ph.img.left, top: ph.img.top, width: ph.img.width, height: ph.img.height, maxWidth: 'none' }} />}
-          {o.statusBar && <StatusBar time={o.time.trim() || '9:41'} bg={ph.barColor} ink={ph.barInk} h={ph.barH} />}
-          {o.homeInd && (
-            <div style={{ position: 'absolute', left: (PHONE_SCREEN.w - 134 * u) / 2, bottom: 8 * u, width: 134 * u, height: 5 * u, borderRadius: 2.5 * u, background: ph.homeInk }} />
-          )}
-        </div>
-      ) : (
-        <div style={{ ...screenBox, background: '#f1f3f5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#9aa3ad', fontFamily: v.site.uiFont, textAlign: 'center', padding: '0 24px' }}>
-          <div style={{ fontSize: 34 }}>＋</div>
-          <div style={{ fontSize: 18, fontWeight: 600 }}>Upload a screen<br />for this brand</div>
-        </div>
-      )}
+      {/* As in the Mobile Screenshot tool: screenshot fitted to the screen width (× zoom), top-aligned and
+          shifted by Y position; the space below it takes the screenshot's bottom colour. The status bar and
+          home indicator also show on the empty placeholder. */}
+      <div style={{ ...screenBox, overflow: 'hidden', backgroundColor: ph.fill }}>
+        {v.screen ? (
+          ph.img && <img src={v.screen} alt="" style={{ position: 'absolute', left: ph.img.left, top: ph.img.top, width: ph.img.width, height: ph.img.height, maxWidth: 'none' }} />
+        ) : (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#9aa3ad', fontFamily: v.site.uiFont, textAlign: 'center', padding: '0 24px' }}>
+            <div style={{ fontSize: 34 }}>＋</div>
+            <div style={{ fontSize: 18, fontWeight: 600 }}>Upload a screen<br />for this brand</div>
+          </div>
+        )}
+        {o.statusBar && <StatusBar time={o.time.trim() || '9:41'} bg={ph.barColor} ink={ph.barInk} h={ph.barH} />}
+        {o.homeInd && (
+          <div style={{ position: 'absolute', left: (PHONE_SCREEN.w - 134 * u) / 2, bottom: 8 * u, width: 134 * u, height: 5 * u, borderRadius: 2.5 * u, background: ph.homeInk }} />
+        )}
+      </div>
       <img src={asset('assets/iphone-frame.png')} alt="" style={{ position: 'absolute', inset: 0, width: 438, height: 839, pointerEvents: 'none', left: 15, top: 3 }} />
       {v.overlayOn && (
         <div style={{ position: 'absolute', left: v.phoneCode.left, top: v.phoneCode.top, maxWidth: '82%', minWidth: v.phoneCode.minW, background: v.phoneCode.bg, borderRadius: 7, display: 'inline-flex', alignItems: 'center', padding: '4px 14px 2px', boxSizing: 'border-box' }}>
