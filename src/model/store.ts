@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { baseTemplate, booksFor, TCS_MAX_STEP, brandCode, brandDefaults, brandFor, DEFAULT_AMOUNT, DEFAULT_OFFER, FORMATS, isSingleCat, SINGLE_DEFAULTS } from '../data/catalog';
-import { TEMPLATE_KEYS, type CategoryId, type TemplateKey, type Templates, type TemplateState } from '../data/types';
+import { DEFAULT_PHONE, TEMPLATE_KEYS, type CategoryId, type PhoneOpts, type TemplateKey, type Templates, type TemplateState } from '../data/types';
 import type { Site } from '../site';
 
 export interface BuilderState extends Templates {
@@ -106,10 +106,20 @@ export function useBuilder(site: Site) {
     resetBallPos: (key: TemplateKey) => setCard(key, { ballTopDX: 0, ballTopDY: 0, ballBottomDX: 0, ballBottomDY: 0 }),
 
     /** Phone screenshot, saved to the current brand. */
-    uploadScreen: (key: TemplateKey, url: string) => setSt(s => ({ ...s, [key]: { ...s[key], screenByBrand: { ...s[key].screenByBrand, [s[key].book]: url } } })),
+    /** A new screenshot starts from fresh phone options (status bar auto-ticked by the caller). */
+    uploadScreen: (key: TemplateKey, url: string, opts: Partial<PhoneOpts> = {}) => setSt(s => {
+      const t = s[key], b = t.book;
+      return { ...s, [key]: { ...t, screenByBrand: { ...t.screenByBrand, [b]: url }, phoneByBrand: { ...t.phoneByBrand, [b]: { ...DEFAULT_PHONE, ...opts } } } };
+    }),
     clearScreen: (key: TemplateKey) => setSt(s => {
       const m = { ...s[key].screenByBrand }; delete m[s[key].book];
-      return { ...s, [key]: { ...s[key], screenByBrand: m } };
+      const o = { ...s[key].phoneByBrand }; delete o[s[key].book];
+      return { ...s, [key]: { ...s[key], screenByBrand: m, phoneByBrand: o } };
+    }),
+    /** Phone screen options for the current brand. */
+    setPhone: (key: TemplateKey, patch: Partial<PhoneOpts>) => setSt(s => {
+      const t = s[key], b = t.book;
+      return { ...s, [key]: { ...t, phoneByBrand: { ...t.phoneByBrand, [b]: { ...DEFAULT_PHONE, ...t.phoneByBrand[b], ...patch } } } };
     }),
     toggleArrow: (key: TemplateKey) => setSt(s => ({ ...s, [key]: { ...s[key], showArrow: s[key].showArrow === false } })),
     toggleOverlay: () => setSt(s => ({ ...s, t3: { ...s.t3, showOverlay: !s.t3.showOverlay } })),

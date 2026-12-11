@@ -96,7 +96,7 @@ export const tcsScale = (step: number) => 1 + TCS_STEP * Math.min(TCS_MAX_STEP, 
 export function baseTemplate(over: Partial<TemplateState> = {}): TemplateState {
   return {
     book: 'betmgm', amount: DEFAULT_AMOUNT, offer: DEFAULT_OFFER,
-    brandText: {}, screenByBrand: {}, tcsByBrand: {},
+    brandText: {}, screenByBrand: {}, phoneByBrand: {}, tcsByBrand: {},
     promoLabel: 'USE PROMO CODE:', code: 'COVERS', tcs: 'T&Cs apply', tcsStep: 0,
     eyebrow: '', line1: '$1,500', line2: '', sub: 'FIRST BET OFFER', stateNote: '', heroAccentOn: false,
     showPromo: true, showOverlay: true, showArrow: true,

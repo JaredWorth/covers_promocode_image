@@ -1,9 +1,11 @@
 import type { ChangeEvent } from 'react';
-import type { TemplateKey, TemplateState } from '../data/types';
+import type { PhoneOpts, TemplateKey, TemplateState } from '../data/types';
 import type { Actions, CardField } from '../model/store';
 import type { View } from '../model/view';
 import type { Site } from '../site';
 import { readImg } from './SharedControls';
+
+const BAR_MODES: [PhoneOpts['barMode'], string][] = [['auto', 'Match'], ['dark', 'Dark'], ['light', 'Light']];
 
 /** <input type=color> only accepts #rrggbb; gradients and color-mix() fall back to black, as in the design. */
 const hex = (c: string | null | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : '#000000');
@@ -116,11 +118,61 @@ export function CardControls({ site, k, s, v, a }: Props) {
               )}
             </>
           )}
-          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 10 }}>The uploaded screenshot sits behind the phone frame and is saved to the current brand.</div>
+          <div style={{ fontSize: 11, color: 'var(--muted)', marginBottom: 10 }}>The uploaded screenshot fits the screen width inside the phone frame and is saved to the current brand.</div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <label className="btn-upload" style={{ padding: '8px 12px' }}>Upload screen<input type="file" accept="image/*" onChange={e => readImg(e, url => a.uploadScreen(k, url))} /></label>
+            <label className="btn-upload" style={{ padding: '8px 12px' }}>Upload screen<input type="file" accept="image/*" onChange={e => readImg(e, url => {
+              // Screenshots shorter than ~2:1 are assumed to be cropped below the status bar, so the bar is ticked for them.
+              const im = new Image();
+              im.onload = () => a.uploadScreen(k, url, { statusBar: im.naturalHeight / im.naturalWidth < 2.0 });
+              im.onerror = () => a.uploadScreen(k, url);
+              im.src = url;
+            })} /></label>
             <button className="btn-ghost" style={{ padding: '8px 12px' }} onClick={() => a.clearScreen(k)}>Reset</button>
           </div>
+          {v.screen && <PhoneOptions ph={v.phone} set={patch => a.setPhone(k, patch)} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Status bar, home indicator and fit controls, as in the Mobile Screenshot tool. */
+function PhoneOptions({ ph, set }: { ph: View['phone']; set: (patch: Partial<PhoneOpts>) => void }) {
+  const o = ph.opts;
+  return (
+    <div className="phone-opts">
+      <label className="check check--top">
+        <input type="checkbox" checked={o.statusBar} onChange={e => set({ statusBar: e.target.checked })} />
+        <span>Add status bar<span className="phone-opts__hint">For screenshots cropped without the time / battery row</span></span>
+      </label>
+      {o.statusBar && (
+        <div className="phone-opts__sub">
+          <div className="lbl" style={{ marginBottom: 6 }}>Bar colour</div>
+          <div className="seg" role="group" aria-label="Status bar colour">
+            {BAR_MODES.map(([m, label]) => (
+              <button key={m} type="button" className={'seg__btn' + (o.barMode === m ? ' on' : '')} aria-pressed={o.barMode === m} onClick={() => set({ barMode: m })}>{label}</button>
+            ))}
+          </div>
+          <label className="phone-opts__time">
+            <span className="lbl" style={{ margin: 0 }}>Time</span>
+            <input type="text" className="field" value={o.time} placeholder="9:41" onChange={e => set({ time: e.target.value })} />
+          </label>
+        </div>
+      )}
+      <label className="check">
+        <input type="checkbox" checked={o.homeInd} onChange={e => set({ homeInd: e.target.checked })} />
+        <span>Add home indicator</span>
+      </label>
+      {ph.img && (
+        <div className="phone-opts__fit">
+          <label className="phone-opts__range">
+            <span className="phone-opts__head"><span>Zoom</span><span>{o.zoom}%</span></span>
+            <input type="range" min={100} max={160} step={1} value={o.zoom} onChange={e => set({ zoom: +e.target.value })} />
+          </label>
+          <label className="phone-opts__range">
+            <span className="phone-opts__head"><span>Y position</span><span>{ph.posLabel}</span></span>
+            <input type="range" min={ph.posMin} max={ph.posMax} step={0.5} value={o.pos} onChange={e => set({ pos: +e.target.value })} />
+          </label>
         </div>
       )}
     </div>

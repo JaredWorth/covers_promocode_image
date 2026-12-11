@@ -62,6 +62,21 @@ export interface Ball {
   notint?: boolean;
 }
 
+/** Banner + App phone screen options, per brand (from the Mobile Screenshot tool). */
+export interface PhoneOpts {
+  statusBar: boolean;
+  /** Status bar colour: match the screenshot's top edge, or black / white. */
+  barMode: 'auto' | 'dark' | 'light';
+  time: string;
+  homeInd: boolean;
+  /** Screenshot width as % of the screen (100–160). */
+  zoom: number;
+  /** Vertical shift as % of the screen height. */
+  pos: number;
+}
+
+export const DEFAULT_PHONE: PhoneOpts = { statusBar: false, barMode: 'auto', time: '9:41', homeInd: false, zoom: 100, pos: 0 };
+
 /** Editable state of one template card. */
 export interface TemplateState {
   book: string;
@@ -70,6 +85,8 @@ export interface TemplateState {
   offer: string;
   brandText: Record<string, { amount?: string; offer?: string }>;
   screenByBrand: Record<string, string>;
+  /** Banner + App: status bar, home indicator and fit of the phone screenshot, per brand. */
+  phoneByBrand: Record<string, PhoneOpts>;
   /** Structured categories: editor's T&Cs per brand, replacing the brand's own. */
   tcsByBrand: Record<string, string>;
   promoLabel: string;

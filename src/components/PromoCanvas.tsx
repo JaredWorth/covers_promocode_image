@@ -1,7 +1,7 @@
 import { forwardRef, type CSSProperties } from 'react';
 import { asset } from '../data/assets';
 import type { TemplateKey } from '../data/types';
-import type { View } from '../model/view';
+import { PHONE_PT, PHONE_SCREEN, type View } from '../model/view';
 
 // One export canvas (Square 1080², Wide / Banner + App 1294×728). The layout
 // engine positions the [data-zone] elements after render, so the DOM structure
@@ -200,11 +200,20 @@ function CoversFooter({ v, g }: { v: View; g: FormatGeo }) {
 
 /** Banner + App Screen: iPhone mockup with the brand screenshot and the code overlay. */
 function Phone({ v }: { v: View }) {
-  const screenBox: CSSProperties = { position: 'absolute', top: '2.2%', left: '6.2%', width: '87.3%', height: '95.5%', borderRadius: 34 };
+  const screenBox: CSSProperties = { position: 'absolute', top: PHONE_SCREEN.y, left: PHONE_SCREEN.x, width: PHONE_SCREEN.w, height: PHONE_SCREEN.h, borderRadius: 34 };
+  const ph = v.phone, o = ph.opts, u = PHONE_PT;
   return (
     <div style={{ position: 'absolute', zIndex: 5, right: 48, top: 11, width: 460, height: 912, filter: 'drop-shadow(0 30px 60px rgba(0,0,0,.55))' }}>
       {v.screen ? (
-        <div style={{ ...screenBox, overflow: 'hidden', backgroundColor: '#fff', backgroundImage: `url("${v.screen}")`, backgroundSize: '100% 100%', backgroundRepeat: 'no-repeat' }} />
+        // As in the Mobile Screenshot tool: screenshot fitted to the screen width (× zoom), top-aligned and
+        // shifted by Y position; the space below it takes the screenshot's bottom colour.
+        <div style={{ ...screenBox, overflow: 'hidden', backgroundColor: ph.fill }}>
+          {ph.img && <img src={v.screen} alt="" style={{ position: 'absolute', left: ph.img.left, top: ph.img.top, width: ph.img.width, height: ph.img.height, maxWidth: 'none' }} />}
+          {o.statusBar && <StatusBar time={o.time.trim() || '9:41'} bg={ph.barColor} ink={ph.barInk} h={ph.barH} />}
+          {o.homeInd && (
+            <div style={{ position: 'absolute', left: (PHONE_SCREEN.w - 134 * u) / 2, bottom: 8 * u, width: 134 * u, height: 5 * u, borderRadius: 2.5 * u, background: ph.homeInk }} />
+          )}
+        </div>
       ) : (
         <div style={{ ...screenBox, background: '#f1f3f5', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#9aa3ad', fontFamily: v.site.uiFont, textAlign: 'center', padding: '0 24px' }}>
           <div style={{ fontSize: 34 }}>＋</div>
@@ -218,6 +227,25 @@ function Phone({ v }: { v: View }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** iOS status bar (time, signal, wifi, battery) drawn in points (390pt wide), clear of the frame's notch. */
+function StatusBar({ time, bg, ink, h }: { time: string; bg: string; ink: string; h: number }) {
+  const cy = 25.8, sig = 297, wx = sig + 23.4 + 7.7, bx = sig + 23.4 + 20.4, bw = 24.3, bh = 11.3;
+  const arc = (r: number) => `M ${wx - r * Math.SQRT1_2} ${cy + 5.6 - r * Math.SQRT1_2} A ${r} ${r} 0 0 1 ${wx + r * Math.SQRT1_2} ${cy + 5.6 - r * Math.SQRT1_2}`;
+  return (
+    <svg viewBox="0 0 390 47" width={PHONE_SCREEN.w} height={h} style={{ position: 'absolute', left: 0, top: 0, display: 'block' }}>
+      <rect x="0" y="0" width="390" height="48" fill={bg} />
+      <text x="58.1" y={cy + 0.5} textAnchor="middle" dominantBaseline="central" fontFamily="Inter, -apple-system, sans-serif" fontWeight="600" fontSize="17" fill={ink}>{time}</text>
+      {[4, 6.3, 8.7, 11].map((bar, i) => <rect key={i} x={sig + i * 4.7} y={cy + 5.5 - bar} width="3" height={bar} rx="0.9" fill={ink} />)}
+      <path d={arc(9.6)} stroke={ink} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+      <path d={arc(5.8)} stroke={ink} strokeWidth="2.1" strokeLinecap="round" fill="none" />
+      <path d={`M ${wx} ${cy + 5.6} L ${wx - 3 * Math.SQRT1_2} ${cy + 5.6 - 3 * Math.SQRT1_2} A 3 3 0 0 1 ${wx + 3 * Math.SQRT1_2} ${cy + 5.6 - 3 * Math.SQRT1_2} Z`} fill={ink} />
+      <rect x={bx + 0.5} y={cy - bh / 2 + 0.5} width={bw - 1} height={bh - 1} rx="3.2" stroke={ink} strokeOpacity="0.35" strokeWidth="1" fill="none" />
+      <rect x={bx + bw + 0.8} y={cy - 2} width="1.4" height="4" rx="0.7" fill={ink} fillOpacity="0.4" />
+      <rect x={bx + 2} y={cy - bh / 2 + 2} width={bw - 4} height={bh - 4} rx="1.6" fill={ink} />
+    </svg>
   );
 }
 

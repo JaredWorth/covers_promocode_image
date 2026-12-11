@@ -7,7 +7,7 @@ import { PromoCanvas } from './components/PromoCanvas';
 import { SharedControls } from './components/SharedControls';
 import { LayoutEngine } from './layout/engine';
 import { exportZip } from './model/export';
-import { logoAspect, recolorBall, sportBackground, tintPhoto, useImageCache } from './model/images';
+import { logoAspect, recolorBall, screenInfo, sportBackground, tintPhoto, useImageCache } from './model/images';
 import { useBuilder } from './model/store';
 import { computeView } from './model/view';
 import { SBR_BACKGROUNDS, SPORTS, type Site } from './site';
@@ -30,7 +30,7 @@ export default function App({ site }: { site: Site }) {
   const engine = useRef<LayoutEngine>();
   engine.current ||= new LayoutEngine(site, () => runLayout.current());
 
-  const ctx = { site, cat: st.cat, showZones: st.showZones, aspect: logoAspect, recolor: recolorBall, sportBg: sportBackground, tintPhoto };
+  const ctx = { site, cat: st.cat, showZones: st.showZones, aspect: logoAspect, recolor: recolorBall, sportBg: sportBackground, tintPhoto, screenInfo };
   const views = { t1: computeView('t1', st.t1, ctx), t2: computeView('t2', st.t2, ctx), t3: computeView('t3', st.t3, ctx) };
 
   // Fit text and place zones on the real DOM after every render.

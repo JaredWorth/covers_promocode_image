@@ -161,3 +161,37 @@ export function tintPhoto(src: string, color: string, dark: number): string {
   }
   return src;
 }
+
+// ---- Banner + App phone screenshots ----
+
+export interface ScreenInfo { w: number; h: number; top: [number, number, number]; bot: [number, number, number] }
+const screenCache: Record<string, ScreenInfo | null> = {};
+/**
+ * Size and average top / bottom edge colours (1.5% strips) of a phone screenshot: the top colour
+ * fills a "Match" status bar, the bottom one the space under a short screenshot. Null until loaded.
+ */
+export function screenInfo(src: string): ScreenInfo | null {
+  if (!src) return null;
+  if (screenCache[src] === undefined) {
+    screenCache[src] = null;
+    const img = new Image();
+    img.onload = () => {
+      const strip = (fromTop: boolean): [number, number, number] => {
+        try {
+          const c = document.createElement('canvas'); c.width = 40; c.height = 40;
+          const x = c.getContext('2d', { willReadFrequently: true })!;
+          const sh = Math.max(1, Math.round(img.naturalHeight * 0.015));
+          x.drawImage(img, 0, fromTop ? 0 : img.naturalHeight - sh, img.naturalWidth, sh, 0, 0, 40, 40);
+          const d = x.getImageData(0, 0, 40, 40).data; let r = 0, g = 0, b = 0;
+          for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; }
+          const n = d.length / 4; return [Math.round(r / n), Math.round(g / n), Math.round(b / n)];
+        } catch { return fromTop ? [0, 0, 0] : [255, 255, 255]; }
+      };
+      screenCache[src] = { w: img.naturalWidth, h: img.naturalHeight, top: strip(true), bot: strip(false) };
+      bump();
+    };
+    img.onerror = () => { screenCache[src] = { w: 1, h: 2, top: [0, 0, 0], bot: [255, 255, 255] }; bump(); };
+    img.src = src;
+  }
+  return screenCache[src];
+}

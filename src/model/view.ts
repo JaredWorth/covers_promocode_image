@@ -1,6 +1,7 @@
 import { asset, hasAsset } from '../data/assets';
 import { ballsFor, booksFor, DEFAULT_TCS, isSingleCat, tcsScale } from '../data/catalog';
-import type { Brand, CategoryId, TemplateKey, TemplateState } from '../data/types';
+import { DEFAULT_PHONE, type Brand, type CategoryId, type TemplateKey, type TemplateState } from '../data/types';
+import type { ScreenInfo } from './images';
 import { SBR_BACKGROUNDS, SPORTS, type Site } from '../site';
 
 // Values the prototype exposed in its design-tool "Tweaks" panel, fixed at
@@ -29,6 +30,38 @@ export interface ViewCtx {
   sportBg: (src: string, bg: string, accent: string, light: boolean, casino?: boolean) => string;
   /** SBR: tinted background photo URL. */
   tintPhoto: (src: string, color: string, dark: number) => string;
+  /** Phone screenshot size and edge colours, or null while loading. */
+  screenInfo: (src: string) => ScreenInfo | null;
+}
+
+// Banner + App phone screen inside the 460 × 912 phone box (see PromoCanvas Phone), and its point size:
+// the screen is 390pt wide, as on the iPhone the Mobile Screenshot tool models.
+export const PHONE_SCREEN = { x: 0.062 * 460, y: 0.022 * 912, w: 0.873 * 460, h: 0.955 * 912 };
+export const PHONE_PT = PHONE_SCREEN.w / 390;
+const PHONE_BAR = 47 * PHONE_PT;
+const rgbCss = (c: number[]) => `rgb(${c[0]},${c[1]},${c[2]})`;
+const lum = (c: number[]) => (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255;
+
+/** Screenshot fit (width × zoom, top-aligned, shifted by pos), status bar and home indicator for the phone. */
+function phoneView(s: TemplateState, src: string, info: ScreenInfo | null) {
+  const o = { ...DEFAULT_PHONE, ...s.phoneByBrand[s.book] };
+  const S = PHONE_SCREEN, barH = o.statusBar ? PHONE_BAR : 0;
+  const top = info?.top ?? [0, 0, 0], bot = info?.bot ?? [255, 255, 255];
+  const bar = o.barMode === 'dark' ? [0, 0, 0] : o.barMode === 'light' ? [255, 255, 255] : top;
+  let img: { left: number; top: number; width: number; height: number } | null = null, posMin = -20;
+  if (src && info) {
+    const w = S.w * o.zoom / 100, h = w * info.h / info.w;
+    img = { left: (S.w - w) / 2, top: barH + S.h * o.pos / 100, width: w, height: h };
+    // Range reaches the screenshot's bottom edge when it is taller than the screen.
+    posMin = -Math.ceil(Math.max(0, h - (S.h - barH)) / S.h * 100) - 10;
+  }
+  return {
+    opts: o, img, barH, posMin, posMax: 15,
+    posLabel: (o.pos > 0 ? '+' : '') + Math.round(o.pos * S.h / PHONE_PT / 100) + 'pt',
+    fill: rgbCss(bot), barColor: rgbCss(bar),
+    barInk: lum(bar) > 0.6 ? '#000000' : '#ffffff',
+    homeInk: lum(bot) > 0.6 ? '#000000' : '#ffffff',
+  };
 }
 
 const hex6 = (v: string | null | undefined) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v! : null);
@@ -182,6 +215,7 @@ export function computeView(key: TemplateKey, s: TemplateState, ctx: ViewCtx) {
 
     // Banner + App Screen
     screen,
+    phone: phoneView(s, screen, screen ? ctx.screenInfo(screen) : null),
     overlayOn: s.showPromo && (ctx.site.arrow === 'curved' ? s.showArrow !== false : s.showOverlay !== false),
     arrowTransform: `translate(${TWEAKS.arrowX + (s.arrowX || 0)}px, ${TWEAKS.arrowY + (s.arrowY || 0)}px) scale(1, ${TWEAKS.arrowFlipV !== !!s.arrowFlipV ? -1 : 1})`,
     phoneCode: {
