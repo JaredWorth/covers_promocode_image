@@ -13,8 +13,8 @@ const hex = (c: string | null | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? 
 interface Props { site: Site; k: TemplateKey; s: TemplateState; v: View; a: Actions }
 
 /**
- * Per-graphic fine tuning. Covers: arrow + overlay (Banner + App), ball position, colours,
- * Covers logo, phone screen. SI: colours and the SI logo only. SBR: colours, background
+ * Per-graphic fine tuning. Covers: ball position, colours, Covers logo, and on Banner + App the
+ * phone screen with its arrow + overlay. SI: colours and the SI logo only. SBR: colours, background
  * overlay, SBR logo, and the arrow controls inside the phone screen section.
  */
 export function CardControls({ site, k, s, v, a }: Props) {
@@ -37,28 +37,6 @@ export function CardControls({ site, k, s, v, a }: Props) {
 
   return (
     <div style={{ fontFamily: 'var(--ui-font)', background: 'var(--panel)', borderTop: '1px solid var(--border)' }}>
-      {isBannerApp && covers && (
-        <div style={{ padding: '14px 16px' }}>
-          <div className="section-title">Arrow &amp; Code Overlay</div>
-          <label className="check" style={{ marginBottom: 10 }}>
-            <input type="checkbox" checked={s.showOverlay !== false} onChange={a.toggleOverlay} />
-            <span>Show arrow + promo code overlay</span>
-          </label>
-          {v.overlayOn && (
-            <>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-                <label className="slider" style={{ cursor: 'pointer' }}>
-                  <input type="checkbox" checked={s.arrowFlipV} onChange={() => a.toggleArrowFlipV(k)} style={{ flex: 'none', margin: 0 }} />Flip vertically
-                </label>
-                <button className="btn-ghost sm" onClick={a.resetArrow}>Reset</button>
-              </div>
-              <div style={{ marginBottom: 7 }}>{slider('Arrow X', 'arrowX', 42)}</div>
-              {slider('Arrow Y', 'arrowY', 42)}
-            </>
-          )}
-        </div>
-      )}
-
       {covers && (
         <div className="section">
           <div className="section-title">Ball Position</div>
@@ -130,6 +108,27 @@ export function CardControls({ site, k, s, v, a }: Props) {
             <button className="btn-ghost" style={{ padding: '8px 12px' }} onClick={() => a.clearScreen(k)}>Reset</button>
           </div>
           {v.screen && <PhoneOptions ph={v.phone} set={patch => a.setPhone(k, patch)} />}
+          {covers && (
+            // Covers: arrow + promo code overlay sits with the other phone editing tools.
+            <div className="phone-opts">
+              <label className="check">
+                <input type="checkbox" checked={s.showOverlay !== false} onChange={a.toggleOverlay} />
+                <span>Show arrow + promo code overlay</span>
+              </label>
+              {v.overlayOn && (
+                <div className="phone-opts__sub">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <label className="slider" style={{ cursor: 'pointer' }}>
+                      <input type="checkbox" checked={s.arrowFlipV} onChange={() => a.toggleArrowFlipV(k)} style={{ flex: 'none', margin: 0 }} />Flip vertically
+                    </label>
+                    <button className="btn-ghost sm" onClick={a.resetArrow}>Reset</button>
+                  </div>
+                  {slider('Arrow X', 'arrowX', 42)}
+                  {slider('Arrow Y', 'arrowY', 42)}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>
