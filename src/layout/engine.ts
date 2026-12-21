@@ -163,8 +163,11 @@ export class LayoutEngine {
     this.fitSingle(q('t1', '[data-hl]'), 200, 330, 3);
     const h2 = q('t2', '[data-hl]'), one = this.site.layout.single.wideOneLine && states.t2.showPromo;
     if (h2) h2.style.whiteSpace = one ? 'nowrap' : '';
-    this.fitSingle(h2, one ? 120 : 140, 220, one ? 1 : 2);
-    this.fitSingle(q('t3', '[data-hl]'), 120, 190, 2);
+    // Without a promo code the offer text claims the room the code zone leaves behind: same
+    // container width, but a larger font ceiling and extra height / line allowance.
+    const np2 = !states.t2.showPromo, np3 = !states.t3.showPromo;
+    this.fitSingle(h2, one ? 120 : np2 ? 215 : 140, np2 ? 340 : 220, one ? 1 : np2 ? 3 : 2);
+    this.fitSingle(q('t3', '[data-hl]'), np3 ? 185 : 120, np3 ? 330 : 190, np3 ? 3 : 2);
   }
 
   // ---------- Sportsbooks / Prediction Markets (zone grid) ----------
